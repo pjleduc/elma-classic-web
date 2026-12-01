@@ -35,7 +35,7 @@ static void titkoswrite( void* mut, int hossz, FILE* h ) {
 	unsigned char* pc = (unsigned char*)mut;
 	short a = 23, b = 9782, c = 3391;
 
-	for( int i = 0; i < hossz; i++ ) {
+	int i; for( i = 0; i < hossz; i++ ) {
 		pc[i] ^= a;
 		a %= c;
 		b += a*c;
@@ -319,7 +319,7 @@ void state_s::exportjatekossum( FILE* h, char* nev, int single ) {
 	fprintf( h, "%s\n", nev );
 }
 
-void state_s::export( void ) {
+void state_s::export_( void ) {
 	FILE* h = fopen( "stats.txt", "wt" );
 	if( !h )
 		uzenet( "Could not open STATS.TXT for writing!" );
@@ -344,7 +344,7 @@ void state_s::export( void ) {
 	// Single palyak:
 	fprintf( h, "Single player times:\n" );
 	fprintf( h, "\n" );
-	for( int i = 0; i < Palyaszam-1; i++ ) { // utolsot nem irjuk ki
+	int i; for( i = 0; i < Palyaszam-1; i++ ) { // utolsot nem irjuk ki
 		fprintf( h, "Level %d, %s:\n", i+1, getleveldescription( i ) );
 		palyaegyfeleidok* pidok = &palyakidejei[i].singleidok;
 		exportegylevel( h, pidok, 1 );

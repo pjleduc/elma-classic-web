@@ -18,44 +18,21 @@ static double Tulvizszintes = 0.005;
 
 // VISUAL C assembler:
 
-void __cdecl egysor( unsigned char lyuk,  unsigned char szam,
+// Portable C version of the Visual C inline assembler row blitter: 16.16
+// fixed-point texture walk over a 256x256 tile, skipping the transparent
+// colour. szam == 0 means 256 pixels, as in the 8-bit counter loop.
+void egysor( unsigned char lyuk,  unsigned char szam,
 			 unsigned char* sor, unsigned char* tomb,
 			 long futox, long futoy, long ddx, long ddy ) {
-	__asm
-	{
-		xor eax, eax      // nullazzuk eax-et
-		mov edi, futox    // betoltjuk futox also szo
-		mov esi, futoy    // betoltjuk futoy also szo
-		mov cl,  lyuk     // ez regen regiszterben jott
-		mov ch,  szam     // betoltjuk szam
-		mov edx, sor	  // betoltjuk sor
-		mov al,  [ebp+1ah] // betoltjuk futox felso szo
-		mov ah,  [ebp+1eh] // betoltjuk futoy felso szo
-		jmp kezd
-
-		ciklus2:
-		dec ch            // szam-ot csokkentjuk
-		jz vege           // ha 0, befejezzuk
-
-		ciklus:
-		inc edx
-		add di, [ebp+20h]  // hozzaadunk dx also  szojat
-		adc al, [ebp+22h]  // hozzaadunk dx felso szojat
-		add si, [ebp+24h]   // hozzaadunk dy also  szojat
-		adc ah, [ebp+26h]   // hozzaadunk dy felso szojat
-		kezd:
-
-		mov ebx, tomb     // betoltjuk tombot (kiskep)
-		add ebx, eax      // indexelunk fy-ra
-		mov bl, [ebx]     // bl-be kiskepbol
-		cmp bl, cl        // if( c != lyuk )
-		jz ciklus2
-		mov [edx], bl     // kiirjuk sor-ba pontot (nagykep)
-		dec ch            // szam-ot csokkentjuk
-		jnz ciklus        // ha nem 0, folytatjuk
-
-		vege:
-   }
+	int n = szam ? szam : 256;
+	unsigned long fx = (unsigned long)futox, fy = (unsigned long)futoy;
+	for( int k = 0; k < n; k++ ) {
+		unsigned char c = tomb[((fy >> 8) & 0xff00) | ((fx >> 16) & 0xff)];
+		if( c != lyuk )
+			sor[k] = c;
+		fx += (unsigned long)ddx;
+		fy += (unsigned long)ddy;
+	}
 }
 
 #else

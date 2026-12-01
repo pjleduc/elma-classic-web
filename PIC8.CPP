@@ -57,7 +57,7 @@ int pic8::lefoglal( long xsizep, long ysizep ) {
         uzenet( "pic8::alloc memory!" );
         return 0;
     }
-    for( int i = 0; i < ysizep; i++ ) {
+    int i; for( i = 0; i < ysizep; i++ ) {
         sormuttomb[i] = NULL;
     }
     for( i = 0; i < szegnum; i++ ) {

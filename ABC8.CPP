@@ -19,7 +19,7 @@ abc8::abc8( char* nev ) {
 		uzenet( "memory" );
 		return;
 	}
-	for( int i = 0; i < 256; i++ )
+	int i; for( i = 0; i < 256; i++ )
 		ppsprite[i] = NULL;
 	{ ytomb = NEW(short*) short[256]; }
 	if( !ytomb ) {

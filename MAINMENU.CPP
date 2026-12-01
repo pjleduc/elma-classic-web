@@ -339,7 +339,7 @@ static void kilephakell( void ) {
 		State->reloadidok();
 
 		State->save();
-		State->export();
+		State->export_();
 		kilep();
 	}
 }
@@ -372,6 +372,14 @@ void mainmenu( void ) {
 
 		//Pmenupal->set(); // Torlendo
 
+		// Web port: a phone never quits through the menu, so save the
+		// players and options whenever the main menu comes up (same steps
+		// as the Quit path).
+		State->reloadidok();
+		int webmergeremote( void );
+		webmergeremote(); // newer family save from the server, if any
+		State->save();
+
 		int eredmeny = val.valassz();
 
 		// Kimenti menut pcx file-ba:
@@ -402,9 +410,13 @@ void mainmenu( void ) {
 		}
 
 		if( eredmeny == 6 ) {
+			// Web port: the editor draws for a 640x480 screen.
+			void menuszel_editor( int be );
+			menuszel_editor( 1 );
 			Editorban_dialnak = 1;
 			editor();
 			Editorban_dialnak = 0;
+			menuszel_editor( 0 );
 			Pmenupal->set();
 		}
 

@@ -29,7 +29,8 @@ static void kitoltgolyokat( void ) {
 			Golyok[i].t = 0;
 			Golyok[i].v.x = 0;
 			Golyok[i].v.y = 0;
-			Golyok[i].r.x = 320+(x-1)*120;
+			extern int Golyoszel; // web port: centred on a screen-wide menu
+			Golyok[i].r.x = Golyoszel/2+(x-1)*120;
 			Golyok[i].r.y = 240+(y-1)*120;
 			Golyok[i].alfa = 0.0;
 			Golyok[i].alfamostani = 0.0;
@@ -159,7 +160,7 @@ void leptetgolyo( double stept ) {
 			utkoztet( x, y );
 	}
 	// stept idore igazit minden golyot es lenullazza idejet:
-	for( int i = 0; i < Ngolyok; i++ ) {
+	int i; for( i = 0; i < Ngolyok; i++ ) {
 		//dsvlet( &Golyok[i].r, dsvossz( &Golyok[i].r,
 		//					dsvmul( stept-Golyok[i].t, &Golyok[i].v ) ) );
 		Golyok[i].r = Golyok[i].r + ((stept-Golyok[i].t) * Golyok[i].v);

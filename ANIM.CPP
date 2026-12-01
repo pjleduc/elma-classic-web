@@ -4,7 +4,7 @@ const int Animsize = 40;
 
 anim::anim( pic8* nagykep, char* uzenet_filenev ) {
 	frameszam = 0;
-	for( int i = 0; i < MAXANIMFRAME; i++ )
+	int i; for( i = 0; i < MAXANIMFRAME; i++ )
 		ppictomb[i] = NULL;
 
 	if( nagykep->getxsize() % Animsize ) {
@@ -62,7 +62,7 @@ void anim::korrigal( void ) {
 		ujpic->fillbox( atlatszo );
 		blt8( ujpic, ppictomb[i], 0, 1 );
 		// Most behuzzuk vonalat balrol jobb szelig:
-		for( int x = 0; x < Animsize; x++ ) {
+		int x; for( x = 0; x < Animsize; x++ ) {
 			if( ujpic->gpixel( x, 1 ) != atlatszo ) {
 				for( int j = x+4; j < Animsize; j++ )
 					ujpic->ppixel( j, 0, ujpic->gpixel( x+3, 1 ) );

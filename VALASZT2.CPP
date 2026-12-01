@@ -145,7 +145,33 @@ int valaszt2::valassz( egyszovsor* preszovegek, int preszovegszam,
 
 	mk_emptychar();
 	int valtozott = 1;
+	// Web port: a tap on a menu line selects it.
+	extern int Webmenuban;
+	struct menuflag { menuflag() { Webmenuban++; } ~menuflag() { Webmenuban--; } } menuflagguard;
 	while( 1 ) {
+		int tapx, tapy;
+		int webtap( int* px, int* py );
+		if( !csakkirajzol && webtap( &tapx, &tapy ) ) {
+			int lathato = szam-felso < egykepen ? szam-felso : egykepen;
+			for( int i = 0; i < lathato; i++ ) {
+				int ry = y0+i*dy;
+				if( tapy >= ry - dy/5 && tapy < ry + dy*4/5 && tapx >= x0-60 ) {
+					kur = felso+i;
+					return kur;
+				}
+			}
+			// Above or below a scrolled list: page up / down.
+			if( tapy < y0 - dy/5 && felso > 0 ) {
+				kur = felso-1 >= 0 ? felso-1 : 0;
+				felso -= egykepen; if( felso < 0 ) felso = 0;
+				valtozott = 1;
+			}
+			else if( tapy >= y0+lathato*dy && felso+egykepen < szam ) {
+				felso += egykepen; if( felso > szam-egykepen ) felso = szam-egykepen;
+				kur = felso;
+				valtozott = 1;
+			}
+		}
 		while( !csakkirajzol && mk_kbhit() ) {
 			int c = mk_getextchar();
 			if( c == MK_ESC && escelheto )
@@ -219,7 +245,7 @@ int valaszt2::valassz( egyszovsor* preszovegek, int preszovegszam,
 			valtozott = 0;
 			// Betaplalja kirajzba uj kepszoveget:
 			pszovlist->clear();
-			for( int i = 0; i < preszovegszam; i++ ) {
+			int i; for( i = 0; i < preszovegszam; i++ ) {
 				if( strncmp( preszovegek[i].text, "*$$^&|@", 7 ) == 0 ) {
 					// Kozepre kell tenni:
 					pszovlist->addszoveg_kozep( &preszovegek[i].text[7],

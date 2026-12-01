@@ -22,6 +22,8 @@ pic8* lockbackbuffer_pic( int fizikai ) {
 
 	if( Waitforretrace ) {
 		Lockbuff->sormuttomb = lockbackbuffer( fizikai );
+		extern int Curszel; // web port: riding frames can be wider than 640
+		Lockbuff->xsize = Curszel;
 		return Lockbuff;
 	}
 	else {
@@ -61,6 +63,7 @@ void  lockfrontbuffer_pic( void ) {
 	}
 
 	Lockbuff->sormuttomb = lockfrontbuffer();
+	Lockbuff->xsize = 640; // centred by lockfrontbuffer over a wide frame
 }
 
 // WINDOWSOS:
@@ -80,6 +83,23 @@ void  ppixelfront( int x, int y, unsigned char szin ) {
 
 // WINDOWSOS:
 void  bltfront( pic8* ppic ) {
+	if( ppic->getxsize() > 640 ) {
+		// Web port: a menu drawn at the screen's width is shown full width.
+		unsigned char** lockfrontbuffer_szeles( int w );
+		if( Frontpiclocked || Backpiclocked )
+			hiba( "bltfront szeles lock!" );
+		if( !Lockbuff ) {
+			Lockbuff = new pic8( 10, 10 );
+			Lockbuff->ysize = 480;
+		}
+		Lockbuff->sormuttomb = lockfrontbuffer_szeles( ppic->getxsize() );
+		Lockbuff->xsize = ppic->getxsize();
+		Lockbuff->ysize = 480;
+		blt8( Lockbuff, ppic );
+		unlockfrontbuffer();
+		Lockbuff->sormuttomb = NULL;
+		return;
+	}
 	lockfrontbuffer_pic();
 	blt8( Lockbuff, ppic );
 	unlockfrontbuffer_pic();

@@ -16,6 +16,8 @@ extern rubrika Rubrikak_tab[MAXRUBRIKASZAM_TAB+1];
 void initrubrikak( void );
 
 // Felhasznalja, Korny rubrikak-at es picbuffer-t!
+// friend functions, declared at namespace scope for standard C++:
+void playextmenu( void );
 class valaszt2 {
 	friend void playextmenu( void );
 

@@ -112,7 +112,7 @@ wav::wav( char* nev, double maxamplitudo, int start, int ucsoutani ) {
 
 	// Megkeresi maximalis amplitudot:
 	int maxamp = 1;
-	for( int i = 0; i < size; i++ ) {
+	int i; for( i = 0; i < size; i++ ) {
 		if( tomb[i] > 0 ) {
 			if( tomb[i] > maxamp )
 				maxamp = tomb[i];

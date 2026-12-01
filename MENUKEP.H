@@ -27,6 +27,7 @@ class szoveglista {
 	egyszovsor* sorok;
 	int elemszam;
 	int ervenyes;
+	int rajzszel; // web port: width the background was drawn at
 public:
 	szoveglista( void );
 	~szoveglista( void );

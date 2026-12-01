@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ELASTO MANIA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Elma">
+<meta name="theme-color" content="#12285e">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Elasto Mania in your browser. Bring your own game files; nothing is hosted or uploaded.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="stylesheet" href="./kit/kit.css">
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body data-screen="boot" data-game="elma">
+
+<!-- Game canvas: full viewport; shown once PRESS START is tapped. The engine draws 640x480 menus and a
+     phone-shaped riding view into it (2D canvas). -->
+<canvas id="canvas" tabindex="-1"></canvas>
+
+<main id="app">
+  <canvas id="attract" class="backdrop" aria-hidden="true"></canvas>
+  <div class="deco" aria-hidden="true"></div>
+  <header class="logo" aria-label="ELASTO MANIA">
+    <span class="logo-main" aria-hidden="true"><b>E</b><b>L</b><b>A</b><b>S</b><b>T</b><b>O</b></span>
+    <span class="logo-kicker">MANIA</span>
+  </header>
+  <div class="stage" id="stage"></div>
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<!-- While riding: on-screen controls (DirectInput codes in data-k), phone keyboard for names, notices. -->
+<div id="pad" aria-hidden="true">
+  <div class="cluster" id="left">
+    <div class="b" data-k="203" aria-label="Lean left">◀</div>
+    <div class="b" data-k="205" aria-label="Lean right">▶</div>
+  </div>
+  <div class="cluster" id="right">
+    <div class="b" data-k="200" aria-label="Gas / up">▲</div>
+    <div class="b" data-k="208" aria-label="Brake / down">▼</div>
+  </div>
+  <div class="cluster" id="rightx">
+    <div class="b" data-k="57" aria-label="Turn around">⇄</div>
+  </div>
+  <div class="cluster" id="top">
+    <div class="b" data-k="28">OK</div>
+    <div class="b" data-k="1">Esc</div>
+    <div class="b" id="kbdbtn">Keys</div>
+  </div>
+</div>
+<input id="kbd" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Type a name">
+<div id="saved" role="status"></div>
+<div id="rotate"><p>TURN YOUR PHONE SIDEWAYS TO PLAY</p></div>
+<div id="msg" role="alertdialog"><div><p id="msgtext"></p><button id="msgok" class="btn">RESTART</button></div></div>
+<p id="credits" class="credits">Engine built from the <a href="https://github.com/elastomania/elma-classic" target="_blank" rel="noopener">Elasto Mania Classic source code</a>
+  by the Elasto Mania Team, modified for the web. <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+  with the source's additional terms; non-commercial. Not affiliated with the Elasto Mania Team.
+  Get the game at <a href="https://elastomania.com" target="_blank" rel="noopener">elastomania.com</a>.</p>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

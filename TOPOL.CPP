@@ -59,7 +59,7 @@ int Leveldescinited = 0;
 char Leveldescek[(DESCNEVHOSSZ+2)*MAXBEEPLEVELSZAM+6];
 
 // Ki is lep:
-static void kiirdesceket( void ) {
+void kiirdesceket( void ) {
     FILE* h = fopen( "desclist.txt", "wt" );
     if( !h )
         hiba( "6deyhqe" );
@@ -142,7 +142,7 @@ static int titkoswrite( void* mut, int hossz, FILE* h ) {
     unsigned char* pc = (unsigned char*)mut;
     short a = 21, b = 9783, c = 3389;
 
-    for( int i = 0; i < hossz; i++ ) {
+    int i; for( i = 0; i < hossz; i++ ) {
         pc[i] ^= a;
         a %= c;
         b += a*c;
@@ -471,7 +471,7 @@ topol::topol( void ) {
     lezart = 0;
     idokhelye = 0;
 
-    for( int i = 0; i < MAXGYURU; i++ )
+    int i; for( i = 0; i < MAXGYURU; i++ )
         ptomb[i] = NULL;
     for( i = 0; i < MAXKEREK; i++ )
         kerektomb[i] = NULL;
@@ -490,7 +490,7 @@ topol::topol( void ) {
 }
 
 topol::~topol( void ) {
-    for( int i = 0; i < MAXGYURU; i++ ) {
+    int i; for( i = 0; i < MAXGYURU; i++ ) {
         if( ptomb[i] )
             delete ptomb[i];
         ptomb[i] = NULL;
@@ -700,7 +700,7 @@ sprite* topol::legkozsprite( double x, double y, double* ptav ) {
 }
 
 void topol::kirajzol( void ) {
-    for( int i = 0; i < MAXGYURU; i++ ) {
+    int i; for( i = 0; i < MAXGYURU; i++ ) {
         if( ptomb[i] ) {
             if( ptomb[i]->koveto ) {
                 // Kovetok:
@@ -840,7 +840,7 @@ static void makelgrtabla( void ) {
 	if( Palyaszam > 105 )
 		hiba( "uierty895" );
 
-	for( int i = 0; i < 110; i++ )
+	int i; for( i = 0; i < 110; i++ )
 		Lgrtabla[i] = NULL;
 
 	static char* chartomb = NULL;
@@ -944,7 +944,7 @@ void topol::loadkulso( char* filenev ) {
     idokhelye = 0;
     memset( &idok, 0, sizeof( idok ) );
 
-    for( int i = 0; i < MAXGYURU; i++ )
+    int i; for( i = 0; i < MAXGYURU; i++ )
         ptomb[i] = NULL;
     for( i = 0; i < MAXKEREK; i++ )
         kerektomb[i] = NULL;
@@ -1234,7 +1234,7 @@ void topol::loadbelso( char* filenev ) {
     idokhelye = 0;
     memset( &idok, 0, sizeof( idok ) );
 
-    for( int i = 0; i < MAXGYURU; i++ )
+    int i; for( i = 0; i < MAXGYURU; i++ )
         ptomb[i] = NULL;
     for( i = 0; i < MAXKEREK; i++ )
         kerektomb[i] = NULL;
@@ -1538,7 +1538,7 @@ void topol::save( char* filenev, int nemkellcheck ) {
     // fseek( h, 100, SEEK_SET ); 14-es verzio ota mar nem seek-el
 
     int gyuruszam = 0;
-    for( int i = 0; i < MAXGYURU; i++ ) {
+    int i; for( i = 0; i < MAXGYURU; i++ ) {
         if( ptomb[i] )
             gyuruszam++;
     }
@@ -1641,7 +1641,7 @@ void topol::getminmax( double* px1, double* py1, double* px2, double* py2,
     *py1 = 100000000000.0;
     *px2 = -100000000000.0;
     *py2 = -100000000000.0;
-    for( int i = 0; i < MAXGYURU; i++ ) {
+    int i; for( i = 0; i < MAXGYURU; i++ ) {
         if( ptomb[i] ) {
             ptomb[i]->getminmax( px1, py1, px2, py2 );
         }
@@ -1676,7 +1676,7 @@ void topol::getminmax( double* px1, double* py1, double* px2, double* py2,
 
 double topol::belyegszamitas( int kellspriteis ) {
     double belyeg = 0.0;
-    for( int i = 0; i < MAXGYURU; i++ ) {
+    int i; for( i = 0; i < MAXGYURU; i++ ) {
         if( ptomb[i] ) {
             belyeg += ptomb[i]->belyegszamitas();
         }
@@ -1705,7 +1705,7 @@ void topol::checklevelforsarvari( void ) {
     //Maxgyuru_sarvari
     #ifdef SARVARI
         int gyuruszam = 0;
-        for( int i = 0; i < MAXGYURU; i++ ) {
+        int i; for( i = 0; i < MAXGYURU; i++ ) {
             if( ptomb[i] ) {
                 gyuruszam++;
                 if( ptomb[i]->pontszam > Maxpont_sarvari )
@@ -1847,7 +1847,7 @@ int topol::setallaktiv( motorst* pmot ) {
 // Kerekeket rendezi:
 void topol::killerekelore( void ) {
     int szam = 0;
-    for( int i = 0; i < MAXKEREK; i++ ) {
+    int i; for( i = 0; i < MAXKEREK; i++ ) {
         kerek* pker = Ptop->kerektomb[i];
         if( pker )
             szam++;

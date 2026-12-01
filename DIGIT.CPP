@@ -169,15 +169,24 @@ void kidigit( char* time1, double fogoido, double time2d, pic8* ppic8,
 	//unsigned char szin2 = Plgr->idoszin2;
 
 	int xtav = 28*kepmeretx;
-	int x = xtav;
+	// Web port: on a wide phone screen keep the timers clear of the notch / rounded corners.
+	extern int Jatekszel, Safebal, Safejobb;
+	int hudbal = 0, hudjobb = 0;
+	if( Jatekszel > 640 && kepxsize > 640 ) {
+		xtav = 28;
+		hudbal = Safebal; hudjobb = Safejobb;
+		Koztesdx = 364;
+	}
+	int x = xtav + hudbal;
 	int y = 420*kepmerety;
 
 	Vonalvizhossz = 10*kepmerety,
 	Vonalfugghossz = 16*kepmerety;
 
 	Digdx = 16*kepmerety,
-	Kozdx = 24*kepmerety,
-	Koztesdx = 364*kepmeretx;
+	Kozdx = 24*kepmerety;
+	if( !(Jatekszel > 640 && kepxsize > 640) )
+		Koztesdx = 364*kepmeretx;
 
 	Digitxsize = Digdx*7+Kozdx*4+Koztesdx,
 	Digitysize = 2*Vonalfugghossz+5;
@@ -198,7 +207,7 @@ void kidigit( char* time1, double fogoido, double time2d, pic8* ppic8,
 	x += Digdx*3+Kozdx*2;
 
 	x += Koztesdx;
-	x = kepxsize - (xtav + Digdx*3+Kozdx*3);
+	x = kepxsize - hudjobb - (xtav + Digdx*3+Kozdx*3);
 
 	// Masodik:
 	kiegyszam( time2, x, y );

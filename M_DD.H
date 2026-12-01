@@ -4,6 +4,9 @@ class pic8;
 class palyaleiro;
 class recorder;
 
+// friend functions, declared at namespace scope for standard C++:
+class ddpal;
+void lassufizre( pic8* ppic, ddpal* ppal );
 class ddpal {
 	friend void lassufizre( pic8* ppic, ddpal* ppal );
 public:

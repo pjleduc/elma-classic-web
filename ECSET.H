@@ -40,6 +40,9 @@ struct darab {
 	unsigned char* pixelek;
 };
 
+// friend functions, declared at namespace scope for standard C++:
+void betoltecseteket( void );
+void segedfv( void );
 class ecset {
 	friend void betoltecseteket( void );
 	friend void segedfv( void );
@@ -105,6 +108,8 @@ class ecset {
 public:
 	void getbalalso_int( vekt2 balalso, int* px, int* py );
 	// Beallitja Kisordarabszam-ot is ha define-olt (escet.cpp eleje):
+	// Web port: level extents (world units), for clamping the camera.
+	vekt2 levmin, levmax;
 	void kitesz(     int ajatekos, pic8* ppic, vekt2 balalso, int x1, int y1, int x2, int y2 );
 	void kiteszview( int ajatekos, pic8* ppic, vekt2 balalso, int x1, int y1, int x2, int y2 );
 

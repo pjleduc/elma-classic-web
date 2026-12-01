@@ -12,6 +12,13 @@ struct egyhang {
 	float hangero;
 };
 
+// friend functions, declared at namespace scope for standard C++:
+class recorder;
+long loadrecek( char* nev, int demo );
+void saverecek( char* nev, long belyeg, int tag );
+void berakrecbehosszat( recorder* prec );
+int jorechossza( recorder* prec );
+void replay( void );
 class recorder {
 	// demo eseten resource file-bol nyit:
 	// belyeg-et adja vissza, vagy 0-at:

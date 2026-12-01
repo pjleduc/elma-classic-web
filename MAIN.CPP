@@ -93,7 +93,7 @@ void mv_main( void ) {
 		// mem Totall Free 11600K-nal meg eppen elmegy, 101 mar uzenetet ir:
 		int memkell = 100;
 		char* tomb[110];
-		for( int i = 0; i < memkell; i++ ) {
+		int i; for( i = 0; i < memkell; i++ ) {
 			{ tomb[i] = NEW(char*) char[100000]; }
 			if( !tomb[i] ) {
 				char tmp[200];

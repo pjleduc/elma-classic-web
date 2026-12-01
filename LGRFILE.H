@@ -54,9 +54,12 @@ struct motkepek {
 #define MAXKOVETOK (20)
 #define MAXFOODSZAM (20) // Valojaban ennek csak 9-nak kene lennie
 
+// friend functions, declared at namespace scope for standard C++:
+void loadlgrfile( char* nev );
+void tesztloadlgr( void );
 class lgrfile {
 	// Konstruktor hasznalja:
-	void lgrfile::chopbiker( pic8* pbiker, motkepek* pkepek );
+	void chopbiker( pic8* pbiker, motkepek* pkepek );
 
 	void beirkepet( pic8* ppic, piclist* ppiclist, int index );
 	void beirtexturat( pic8* ppic, piclist* ppiclist, int index );

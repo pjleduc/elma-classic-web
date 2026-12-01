@@ -5,7 +5,7 @@
 #define CFUGGVENY
 #endif
 
-#define SARVARI
+// #define SARVARI  // shareware build; the registered 1.11 release was built without it
 extern int Sarvari;
 
 //#define BUTITOTT

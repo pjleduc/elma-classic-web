@@ -1,5 +1,35 @@
 #include	"all.h"
 
+// Web port: menus are drawn at the screen's width (Jatekszel, 640 on a 4:3 screen).
+// Menu content is laid out for 640 and centred: Menudx is its left edge.
+int Menuszel = 640;
+int Menudx = 0;
+int Golyoszel = 640; // width of the bubble playfield (fixed when the bubbles start)
+static pic8* Tmpbuffer = NULL;
+static void menumeret( void ) {
+	extern int Jatekszel;
+	int w = Jatekszel < 640 ? 640 : Jatekszel;
+	if( w == Menuszel && Buffsima && Buffsima->getxsize() == w && Tmpbuffer )
+		return;
+	Menuszel = w;
+	Menudx = (w-640)/2;
+	if( Buffsima ) delete Buffsima;
+	if( Buffgolyo ) delete Buffgolyo;
+	if( Tmpbuffer ) delete Tmpbuffer;
+	Buffsima = new pic8( w, 480 );
+	Buffgolyo = new pic8( w, 480 );
+	Tmpbuffer = new pic8( w, 480 );
+}
+int menuszelvaltozott( int regi ) { menumeret(); return regi != Menuszel; }
+// The level editor draws for 640x480: menus and riding stay 4:3 while it runs.
+void menuszel_editor( int be ) {
+	extern int Jatekszel;
+	static int mentett = 640;
+	if( be ) { mentett = Jatekszel; Jatekszel = 640; }
+	else Jatekszel = mentett;
+	menumeret();
+}
+
 pic8* Buffsima = NULL;
 pic8* Buffgolyo = NULL;
 
@@ -27,8 +57,8 @@ unsigned char Menupaltomb[768];
 void initmenukep1( void ) {
 	if( Buffsima )
 		hiba( "initmenukep1-ben Buffsima!" );
-	Buffsima = new pic8( 640, 480 );
-	Buffgolyo = new pic8( 640, 480 );
+	menumeret();
+	Golyoszel = Menuszel;
 	Kisnevsima = new pic8( "szoveg1.pcx" ); //retusal( Kisnevsima );
 	Kisnevgolyo = new pic8( "szoveg2.pcx" ); //retusal( Kisnevgolyo );
 	Pmenuabc = new abc8( "menu.abc" );
@@ -67,6 +97,7 @@ szoveglista::szoveglista( void ) {
 
 	elemszam = 0;
 	ervenyes = 0;
+	rajzszel = 0;
 	sorok = new egyszovsor[MAXSZOVEGSOR];
 	if( !sorok )
 		hiba( "Memoria!" );
@@ -106,18 +137,17 @@ void szoveglista::clear( void ) {
 }
 
 
-static pic8* Tmpbuffer = NULL; // Ideiglenes
 
-static Scrolly1 = 0; // Ennel kiseb x-ek helyere sotet zoldet rak kirazgolyo
+static int Scrolly1 = 0; // Ennel kiseb x-ek helyere sotet zoldet rak kirazgolyo
 static unsigned char Introhatter = 254;
 static unsigned char* Zoldsor = NULL;
 static unsigned char* Hattersor = NULL;
 
 static void kirajzgolyo( vekt2 g, double r, pic8* forras ) {
 	if( !Zoldsor ) {
-		Zoldsor = new unsigned char[640];
-		Hattersor = new unsigned char[640];
-		for( int i = 0; i < 640; i++ ) {
+		Zoldsor = new unsigned char[1200];
+		Hattersor = new unsigned char[1200];
+		for( int i = 0; i < 1200; i++ ) {
 			Zoldsor[i] = 248;
 			Hattersor[i] = Introhatter;
 		}
@@ -129,7 +159,7 @@ static void kirajzgolyo( vekt2 g, double r, pic8* forras ) {
 			return;
 	}
 
-	double xo = g.x;
+	double xo = g.x + (Menuszel-Golyoszel)/2;
 	double yo = g.y;
 	int y = yo - r;
 	while( y < yo+r ) {
@@ -148,12 +178,12 @@ static void kirajzgolyo( vekt2 g, double r, pic8* forras ) {
 		int x2 = xo+dx;
 		if( x1 < 0 )
 			x1 = 0;
-		if( x1 > 639 )
-			x1 = 639;
+		if( x1 > Menuszel-1 )
+			x1 = Menuszel-1;
 		if( x2 < 0 )
 			x2 = 0;
-		if( x2 > 639 )
-			x2 = 639;
+		if( x2 > Menuszel-1 )
+			x2 = Menuszel-1;
 		if( x1 >= x2 ) {
 			y++;
 			continue;
@@ -182,8 +212,9 @@ void szoveglista::kirajzol( int nemkellgolyo,
 							pic8* rarakkep1, pic8* rarakkep2,
 							pic8* rarakkep3, pic8* rarakkep4 ) {
 	// Kirakjuk hatteret:
-	if( !Tmpbuffer ) // Ideiglenes
-		Tmpbuffer = new pic8( 640, 480 );
+	if( menuszelvaltozott( rajzszel ) )
+		ervenyes = 0; // the screen changed shape: redraw at the new width
+	rajzszel = Menuszel;
 
 	if( Kezdoanimjon && !Pintro )
 		Kezdoanimjon = 0;
@@ -200,7 +231,7 @@ void szoveglista::kirajzol( int nemkellgolyo,
 			while( x > 0 )
 				x -= Kisnevsima->getxsize();
 			paros = !paros;
-			while( x < 640 ) {
+			while( x < Menuszel ) {
 				blt8( Buffsima, Kisnevsima, x, y );
 				blt8( Buffgolyo, Kisnevgolyo, x, y );
 				x += Kisnevsima->getxsize();
@@ -214,21 +245,21 @@ void szoveglista::kirajzol( int nemkellgolyo,
 
 		// Rairjuk szovegeket vagy kepet:
 		if( rarakkep4 ) {
-			blt8( Buffsima, rarakkep1 );
-			blt8( Buffsima, rarakkep2, 0, 120 );
-			blt8( Buffsima, rarakkep3, 0, 240 );
-			blt8( Buffsima, rarakkep4, 0, 360 );
+			blt8( Buffsima, rarakkep1, Menudx, 0 );
+			blt8( Buffsima, rarakkep2, Menudx, 120 );
+			blt8( Buffsima, rarakkep3, Menudx, 240 );
+			blt8( Buffsima, rarakkep4, Menudx, 360 );
 
-			blt8( Buffgolyo, rarakkep1 );
-			blt8( Buffgolyo, rarakkep2, 0, 120 );
-			blt8( Buffgolyo, rarakkep3, 0, 240 );
-			blt8( Buffgolyo, rarakkep4, 0, 360 );
+			blt8( Buffgolyo, rarakkep1, Menudx, 0 );
+			blt8( Buffgolyo, rarakkep2, Menudx, 120 );
+			blt8( Buffgolyo, rarakkep3, Menudx, 240 );
+			blt8( Buffgolyo, rarakkep4, Menudx, 360 );
 		}
 		else {
 			for( int i = 0; i < elemszam; i++ ) {
-				Pmenuabc->write( Buffsima, sorok[i].x, sorok[i].y,
+				Pmenuabc->write( Buffsima, Menudx+sorok[i].x, sorok[i].y,
 									sorok[i].text );
-				Pmenuabc->write( Buffgolyo, sorok[i].x, sorok[i].y,
+				Pmenuabc->write( Buffgolyo, Menudx+sorok[i].x, sorok[i].y,
 									sorok[i].text );
 			}
 		}
@@ -309,7 +340,7 @@ void szoveglista::kirajzol( int nemkellgolyo,
 		else
 			sisakframe = Psisak->getframebyindex( 25 );
 
-		blt8( Tmpbuffer, sisakframe, sisakx-20, sisaky-7 );
+		blt8( Tmpbuffer, sisakframe, Menudx+sisakx-20, sisaky-7 );
 	}
 
 	//Tmpbuffer->save( "kezdszov.pcx", Menupaltomb );
@@ -340,7 +371,7 @@ int szoveglista::kirajzolanim( double ido ) {
 			while( x > 0 )
 				x -= Kisnevsima->getxsize();
 			paros = !paros;
-			while( x < 640 ) {
+			while( x < Menuszel ) {
 				blt8( Buffsima, Kisnevsima, x, y );
 				blt8( Buffgolyo, Kisnevgolyo, x, y );
 				x += Kisnevsima->getxsize();
@@ -354,7 +385,7 @@ int szoveglista::kirajzolanim( double ido ) {
 
 		Scrolly1 = 0;
 		double yeltolas = 0.0;
-		for( int i = 0; i < Ngolyok; i++ ) {
+		int i; for( i = 0; i < Ngolyok; i++ ) {
 			if( !State->animatedmenus )
 				break;
 
@@ -374,13 +405,13 @@ int szoveglista::kirajzolanim( double ido ) {
 
 		// Rairjuk szovegeket:
 		for( i = 0; i < elemszam; i++ )
-			Pmenuabc->write( Tmpbuffer, sorok[i].x, sorok[i].y,
+			Pmenuabc->write( Tmpbuffer, Menudx+sorok[i].x, sorok[i].y,
 								sorok[i].text );
 
 		pic8* sisakframe = NULL;
 		sisakframe = Psisak->getframebyindex( 25 );
-		blt8( Tmpbuffer, sisakframe, sisakx-20, sisaky-7 );
-		blt8( Tmpbuffer, Pintro, 0, 0 );
+		blt8( Tmpbuffer, sisakframe, Menudx+sisakx-20, sisaky-7 );
+		blt8( Tmpbuffer, Pintro, Menudx, 0 );
 		// Idaig tartott minden elem kirakasa egyszer
 	}
 
@@ -413,7 +444,7 @@ int szoveglista::kirajzolanim( double ido ) {
 
 	Scrolly1 = 480-frame;
 	double yeltolas = frame-480.0;
-	for( int i = 0; i < Ngolyok; i++ ) {
+	int i; for( i = 0; i < Ngolyok; i++ ) {
 		if( !State->animatedmenus )
 			break;
 
@@ -433,7 +464,7 @@ int szoveglista::kirajzolanim( double ido ) {
 
 	// Rairjuk szovegeket:
 	for( i = 0; i < elemszam; i++ )
-		Pmenuabc->write( Tmpbuffer, sorok[i].x, sorok[i].y+frame-480,
+		Pmenuabc->write( Tmpbuffer, Menudx+sorok[i].x, sorok[i].y+frame-480,
 							sorok[i].text );
 
 	// Rarakjuk sisakot:
@@ -443,9 +474,9 @@ int szoveglista::kirajzolanim( double ido ) {
 	else
 		sisakframe = Psisak->getframebyindex( 25 );
 
-	blt8( Tmpbuffer, sisakframe, sisakx-20, sisaky-7-479+frame );
+	blt8( Tmpbuffer, sisakframe, Menudx+sisakx-20, sisaky-7-479+frame );
 
-	blt8( Tmpbuffer, Pintro, 0, frame );
+	blt8( Tmpbuffer, Pintro, Menudx, frame );
 	//blt8( Tmpbuffer, Pintro, framex, 0, 0, 0, 639, 206 );
 	//blt8( Tmpbuffer, Pintro, -framex, 206, 0, 206, 639, 479 );
 	bltfront( Tmpbuffer );
@@ -459,6 +490,7 @@ static hibasor Hibasortomb[MAXHIBASOR];
 
 void grafikushiba( char* text1, char* text2, char* text3 ) {
 	// Kirajzoljuk hatteret Buffsima-ba:
+	menumeret();
 	int y = 0;
 	int paros = 0;
 	while( y < 480 ) {
@@ -466,7 +498,7 @@ void grafikushiba( char* text1, char* text2, char* text3 ) {
 		if( paros )
 			x -= Kisnevsima->getxsize()/2;
 		paros = !paros;
-		while( x < 640 ) {
+		while( x < Menuszel ) {
 			blt8( Buffsima, Kisnevsima, x, y );
 			x += Kisnevsima->getxsize();
 		}
@@ -474,7 +506,7 @@ void grafikushiba( char* text1, char* text2, char* text3 ) {
 	}
 
 	int sorszam = 0;
-	for( int i = 0; i < 3; i++ ) {
+	int i; for( i = 0; i < 3; i++ ) {
 		char* text = text1;
 		if( i == 1 )
 			text = text2;
@@ -525,7 +557,7 @@ void grafikushiba( char* text1, char* text2, char* text3 ) {
 	// Rairjuk szovegeket:
 	for( i = 0; i < sorszam; i++ ) {
 		int y = 240-20-sorszam*(40/2)+i*40;
-		Pmenuabc->writekozep( Buffsima, 320, y, Hibasortomb[i] );
+		Pmenuabc->writekozep( Buffsima, Menudx+320, y, Hibasortomb[i] );
 	}
 	// Kirakjuk:
 	bltfront( Buffsima );
@@ -559,7 +591,7 @@ void menuproba( void ) {
 			if( paros )
 				x -= Kisnevsima->getxsize()/2;
 			paros = !paros;
-			while( x < 640 ) {
+			while( x < Menuszel ) {
 				blt8( Buffsima, Kisnevsima, x, y );
 				blt8( Buffgolyo, Kisnevgolyo, x, y );
 				x += Kisnevsima->getxsize();
@@ -613,7 +645,7 @@ void menuproba( void ) {
 		else
 			sisakframe = Psisak->getframebyindex( 25 );
 
-		blt8( Tmpbuffer, sisakframe, sisakx-20, sisaky-7 );
+		blt8( Tmpbuffer, sisakframe, Menudx+sisakx-20, sisaky-7 );
 	}
 
 	bltfront( Tmpbuffer );

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="el-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12285e"/><stop offset=".65" stop-color="#081430"/><stop offset="1" stop-color="#020611"/></linearGradient>
+    <linearGradient id="el-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fd65a"/><stop offset="1" stop-color="#14622a"/></linearGradient>
+    <radialGradient id="el-glow"><stop offset="0" stop-color="#f5d200" stop-opacity=".28"/><stop offset="1" stop-color="#f5d200" stop-opacity="0"/></radialGradient>
+  </defs>
+  <style>.el-spin{transform-box:fill-box;transform-origin:center;animation:els 6s linear infinite}@keyframes els{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+  <rect width="300" height="400" fill="url(#el-bg)"/>
+  <circle cx="150" cy="170" r="130" fill="url(#el-glow)"/>
+  <path d="M-10 262 Q 70 210 150 240 T 310 222 L310 400 L-10 400 Z" fill="url(#el-hill)"/>
+  <path d="M-10 276 Q 70 224 150 254 T 310 236 L310 400 L-10 400 Z" fill="#0b1a3a" opacity=".6"/>
+  <g transform="translate(24 40) scale(.5) rotate(-14 256 300)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g class="el-spin"><circle cx="150" cy="330" r="62" stroke="#f5d200" stroke-width="16"/><path d="M150 268 V392 M88 330 H212 M106 286 L194 374 M106 374 L194 286" stroke="#f5d200" stroke-width="5" opacity=".7"/></g>
+    <g class="el-spin"><circle cx="366" cy="330" r="62" stroke="#f5d200" stroke-width="16"/><path d="M366 268 V392 M304 330 H428 M322 286 L410 374 M322 374 L410 286" stroke="#f5d200" stroke-width="5" opacity=".7"/></g>
+    <path d="M150 330 L236 300 L300 300 L366 330 M236 300 L262 246 L330 238 L366 330" stroke="#ffffff" stroke-width="14"/>
+    <path d="M330 238 L354 214" stroke="#ffffff" stroke-width="12"/>
+    <path d="M262 246 L232 186 L300 196 L340 226" stroke="#e8433a" stroke-width="16"/>
+    <circle cx="224" cy="164" r="26" fill="#ffffff"/>
+  </g>
+</svg>

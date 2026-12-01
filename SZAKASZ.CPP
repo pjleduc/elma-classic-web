@@ -28,7 +28,7 @@ szakaszok::szakaszok( topol* ptop ) {
 		return;
 	}
 	maxszam = Szakaszmaxszam;
-	for( int i = 0; i < maxszam; i++ )
+	int i; for( i = 0; i < maxszam; i++ )
 		memset( &tomb[i], 0, sizeof( vonal ) );
 
 	// Normal szakaszok beolvasasa:

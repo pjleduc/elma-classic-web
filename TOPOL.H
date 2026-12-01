@@ -106,6 +106,13 @@ typedef gyuru* ptrgyuru;
 
 class lgrfile;
 
+// friend functions, declared at namespace scope for standard C++:
+int menu_exit( void );
+int floadlevel_e( char* nev, int forceload );
+int floadlevel_p( char* nev );
+void invalidate_ptop( void );
+void kiirdesceket( void );
+void hakellmentbelleveket( void );
 class topol {
     friend int menu_exit( void );
 	friend int floadlevel_e( char* nev, int forceload );

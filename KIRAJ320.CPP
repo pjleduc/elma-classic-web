@@ -42,9 +42,12 @@ static int Viewxorig, Viewxtolas;
 void beallitmereteket( int splitscreen ) {
     Cy1Bplayer = 100, Cy2Bplayer = 200;
 
-    Cxsize = 640*(Kepmeret*1.001);
+    extern int Jatekszel; // web port: riding view width, 640 or wider
+    Cxsize = Jatekszel*(Kepmeret*1.001);
     Cysize = 480*(Kepmeret*1.001);
-    Cx1 = (640-Cxsize)/2;
+    if( Cxsize > Jatekszel ) Cxsize = Jatekszel; // 1040*1.001 rounds past the edge
+    if( Cysize > 480 ) Cysize = 480;
+    Cx1 = (Jatekszel-Cxsize)/2;
     Cy1 = (480-Cysize)/2;
     Cx2 = Cx1 + Cxsize - 1;
     Cy2 = Cy1 + Cysize - 1;
@@ -69,7 +72,9 @@ void beallitmereteket( int splitscreen ) {
     Hatary2 = Cysize-3.0;
 
     // Motoros kepernyo mely reszen helyezkedik el:
-    Mo_bal = (640/Arany)*0.15;
+    // Web port: on a wide phone screen keep the bike clear of the touch
+    // buttons at the edges (original: 15% in from the edge).
+    Mo_bal = (Jatekszel/Arany)*(Jatekszel > 640 ? 0.27 : 0.15);
     Mo_dx  = Cxsize/Arany - 2.0*Mo_bal;
     Mo_y   = Cysize/Arany/2.0;
 
@@ -196,8 +201,13 @@ static void kiview( int ajatekos, pic8* ppic, double baljobb,
 	vekt2 sarok = motorkozep - sarokbolkozepre;
 
     int vx1 = Viewxorig + baljobb*Viewxtolas;
-    int vx2 = vx1 + Viewxsize-1;
+    extern int Jatekszel;
     int vy1 = 1;
+    if( Jatekszel > 640 ) { // web port: wide screen, map at the top centre, clear of bike and buttons
+        vx1 = (Cxsize-Viewxsize)/2;
+        vy1 = Cysize-Viewysize-2;
+    }
+    int vx2 = vx1 + Viewxsize-1;
     int vy2 = vy1+Viewysize-1;
 
     Pecsetview->kiteszview( ajatekos, ppic, sarok, vx1, vy1, vx2, vy2 );
@@ -297,7 +307,7 @@ static void kitolthatteret( pic8* ppic ) {
     int y = 0;
     while( y < 480 ) {
         int x = 0;
-        while( x < 640 ) {
+        while( x < ppic->getxsize() ) {
 			// hiba( "Itt van 14!" ); idejott
 			// hiba( tmp ); (16) kiirja koordokat szepen
 			
@@ -595,6 +605,42 @@ static void kirakegyjatekost(
 	vekt2 sarok( motorkozep.x-(Mo_bal+pvalt->baljobbv_h.baljobb*Mo_dx),
 				 motorkozep.y-Mo_y );
 
+	// Web port, wide screens: keep the bike centred and stop the camera at the
+	// level's edges instead of showing the solid ground outside it.
+	extern int Jatekszel;
+	if( Jatekszel > 640 ) {
+		double latw = Cxsize/Arany, lath = Cysize/Arany;
+		vekt2 lmin = Pecsetalso->levmin, lmax = Pecsetalso->levmax;
+		sarok.x = motorkozep.x - latw/2.0;
+		if( lmax.x-lmin.x <= latw )
+			sarok.x = (lmin.x+lmax.x)/2.0 - latw/2.0;
+		else if( sarok.x < lmin.x )
+			sarok.x = lmin.x;
+		else if( sarok.x > lmax.x-latw )
+			sarok.x = lmax.x-latw;
+		// Vertically allow some ground past the edge, so on flat levels the
+		// bike isn't pinned to the bottom of the screen.
+		double mv = lath*0.35;
+		if( lmax.y-lmin.y+2*mv <= lath )
+			sarok.y = (lmin.y+lmax.y)/2.0 - lath/2.0;
+		else if( sarok.y < lmin.y-mv )
+			sarok.y = lmin.y-mv;
+		else if( sarok.y > lmax.y-lath+mv )
+			sarok.y = lmax.y-lath+mv;
+		// Never let the bike under the notch / rounded corners: keep it a bike's
+		// length inside the safe area, even if that shows some ground past the edge.
+		extern int Safebal, Safejobb;
+		double tav = 90.0; // pixels: about half a bike plus a margin
+		double balhatar = (Safebal + tav)/Arany;
+		double jobbhatar = (Cxsize - Safejobb - tav)/Arany;
+		if( jobbhatar > balhatar ) {
+			if( motorkozep.x - sarok.x < balhatar )
+				sarok.x = motorkozep.x - balhatar;
+			if( motorkozep.x - sarok.x > jobbhatar )
+				sarok.x = motorkozep.x - jobbhatar;
+		}
+	}
+
 	//ppic->fillbox( 100 );
 	Pecsetalso->kitesz( ajatekos, ppic, sarok, 0, 0, Cxsize-1, Cysize-1 );
 	int sordarabszam = Kisordarabszam;
@@ -607,8 +653,8 @@ static void kirakegyjatekost(
 	Pecsetalso->getbalalso_int( sarok, &balalsox, &balalsoy );
 	int objminx = balalsox - 2*OBJEKTUMSUGAR_I - 2;
 	int objminy = balalsoy - 2*OBJEKTUMSUGAR_I - 2;
-	int objmaxx = balalsox + 640;
-	int objmaxy = balalsoy + 480;
+	int objmaxx = balalsox + Cxsize;
+	int objmaxy = balalsoy + Cysize;
 	for( int i = 0; i < MAXKEREK; i++ ) {
 		kerek* pker = Ptop->kerektomb[i];
 		if( !pker )
@@ -759,6 +805,16 @@ void kirajzol320(
 		}
 	}
 
+	// Web port: riding frames use the phone-shaped width; redo the layout
+	// when it changes (e.g. the phone was rotated).
+	extern int Jatekszel, Szeleslock;
+	static int Utolsoszel = 0;
+	if( Utolsoszel != Jatekszel ) {
+		Utolsoszel = Jatekszel;
+		if( Kitoltestmegrak < Kitoltestmegrakkezd )
+			Kitoltestmegrak = Kitoltestmegrakkezd;
+	}
+	Szeleslock = 1;
 	Locky0_alul = 1;
     pic8* npic = lockbackbuffer_pic( 0 );
     Locky0_alul = 0;

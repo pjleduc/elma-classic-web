@@ -131,7 +131,7 @@ void upgradehakell( void ) {
 		uzenet( "Cannot open for reading file, across.res!" );
 
 	int bytetomb[8] = { 0x6e, 0, 0, 0, 0x41, 0x71, 0x4a, 0x7b };
-	for( int i = 0; i < 8; i++ ) {
+	int i; for( i = 0; i < 8; i++ ) {
 		int c = 0;
 		if( fread( &c, 1, 1, holdres ) != 1 )
 			uzenet( "Read error from file, across.res!" );

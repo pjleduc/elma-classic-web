@@ -105,6 +105,9 @@ void ecset::getorigoandsize( void ) {
 		psz = Pszak->getnextszak();
 	}
 
+	levmin = vekt2( minx, miny );
+	levmax = vekt2( maxx, maxy );
+
 	if( view ) {
 		// VIEW VIEW VIEW VIEW VIEW VIEW VIEW VIEW VIEW VIEW
 		// x-re jol ra lehet hagyni, nem noveli memoria foglalast:
@@ -405,7 +408,7 @@ int Osszegszam = 0;
 void ecset::mutatotlanit( void ) {
 	// Megszamoljuk osszes mdarab-ot:
 	int szam = 0;
-	for( int i = 0; i < sorszam; i++ )
+	int i; for( i = 0; i < sorszam; i++ )
 		szam += megszamol( msorok[i] );
 	Osszegszam += szam;
 	// Most lefoglaljuk uj egybefuggo tombot:
@@ -886,7 +889,7 @@ void ecset::kovetotextura( koveto* pkov, int index, int xo, int yo, int fazis ) 
 
 	// Toroljuk seged kepet:
 	// Buffsima: 0 -> atlatszo, 1 -> van textura:
-	for( int y = 0; y < ysize; y++ ) {
+	int y; for( y = 0; y < ysize; y++ ) {
 		for( int x = 0; x < xsize; x++ ) {
 			Buffsima->ppixel( x, y, 0 );
 		}
@@ -895,7 +898,7 @@ void ecset::kovetotextura( koveto* pkov, int index, int xo, int yo, int fazis ) 
 	for( int x = 0; x < xsize; x++ ) {
 		// Minden oszlopot kitoltunk:
 		if( felso ) {
-			for( int y = 0; y < ysize; y++ ) {
+			int y; for( y = 0; y < ysize; y++ ) {
 				if( ppic->gpixel( x, y ) == atlatszo )
 					Buffsima->ppixel( x, y, 1 );
 				else
@@ -903,7 +906,7 @@ void ecset::kovetotextura( koveto* pkov, int index, int xo, int yo, int fazis ) 
 			}
 		}
 		else {
-			for( int y = ysize-1; y >= 0; y-- ) {
+			int y; for( y = ysize-1; y >= 0; y-- ) {
 				if( ppic->gpixel( x, y ) == atlatszo )
 					Buffsima->ppixel( x, y, 1 );
 				else
@@ -1181,7 +1184,7 @@ void ecset::levon10000t( void ) {
 ecset::ecset( int view_p ) {
 	view = view_p;
 
-	for( int i = 0; i < MAXECSETSOR; i++ ) {
+	int i; for( i = 0; i < MAXECSETSOR; i++ ) {
 		msorok[i] = NULL;
 		sorok[i] = NULL;
 		kurxposok_A[i] = 0;
@@ -1274,7 +1277,7 @@ ecset::ecset( int view_p ) {
 // URES sorokat tesz bele:
 // Ptop es Pszak alapjan:
 ecset::ecset( ecset* pold ) {
-	for( int i = 0; i < MAXECSETSOR; i++ ) {
+	int i; for( i = 0; i < MAXECSETSOR; i++ ) {
 		msorok[i] = NULL;
 		sorok[i] = NULL;
 		kurxposok_A[i] = 0;

@@ -1,4 +1,4 @@
-#include    "..\all.h"
+#include    "all.h"
 
 int Hangenabled = 0;
 
@@ -50,7 +50,7 @@ void starthanghigh( void ) {
     if( Hanghighbevoltkapcsolva )
         hiba( "Hanghighbevoltkapcsolva igaz starthanghigh-ban!" );
     Hanghighbevoltkapcsolva = 1;
-    for( int i = 0; i < WAVBANKSZAM; i++ ) {
+    int i; for( i = 0; i < WAVBANKSZAM; i++ ) {
         Wavbank[i] = NULL;
     }
     { Wavbank[WAV_UTODES] = NEW(wav*) wav( "utodes.wav", 0.25 ); }

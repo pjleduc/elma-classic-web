@@ -1,0 +1,13 @@
+# build output
+/build/
+/web/engine/
+/deploy/public/
+# game files: never commit them (they are copyrighted; players bring their own)
+*.res
+*.lgr
+*.lev
+*.rec
+*.elma
+state.dat
+/tmp/
+.DS_Store

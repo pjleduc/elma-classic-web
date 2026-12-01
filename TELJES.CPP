@@ -56,6 +56,11 @@ void teljes( void ) {
 
 	mergestatedat();
 
+	// Web port: merge the family save downloaded from the server.
+	int webmergeremote( void );
+	if( webmergeremote() )
+		State->save();
+
 	initadatok();
 
 	//State->save(); // Itt lehet ures state.dat file-t csinalni
@@ -274,7 +279,7 @@ static void mergeegyfele( palyaegyfeleidok* pst, palyaegyfeleidok* pmrg,
 	jatekosnev_type nevek1[MAXIDOK*2];
 	jatekosnev_type nevek2[MAXIDOK*2];
 	// Feltoltjuk tablat:
-	for( int i = 0; i < pst->idokszama; i++ ) {
+	int i; for( i = 0; i < pst->idokszama; i++ ) {
 		idok[i] =  pst->idok[i];
 		ujetomb[i] = 0;
 		strcpy( nevek1[i], pst->nevek1[i] );
