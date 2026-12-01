@@ -1,8 +1,9 @@
-# Elasto Mania Classic for the web
+# Elasto Mania Classic for the web, adapted for iPhone
 
 The 2000 PC game [Elasto Mania](https://elastomania.com) (registered version 1.11), rebuilt from the
-[official source code release](https://github.com/elastomania/elma-classic) so it runs in a browser,
-including as a phone home-screen app.
+[official source code release](https://github.com/elastomania/elma-classic) so it runs in a browser, and
+adapted for iPhone: it fills the screen (notch included), has touch controls and installs to the Home
+Screen like an app. It is a web app, not a native iOS app.
 
 **This repository contains no game data.** Like an emulator, it is only the engine: each player brings
 their own copy of the game (the `Elma.res` file and the `Lgr/Default.lgr` graphics, usually as a zip of
